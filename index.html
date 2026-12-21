@@ -128,6 +128,20 @@ a{color:var(--orange-2)}
 .zone-head .zm{font-size:12px;color:var(--muted);font-weight:700}
 .bldg{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 13px 13px;min-width:0}
 .bldg-head{display:flex;justify-content:space-between;gap:8px 14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:9px}
+.bldg-head{cursor:pointer;align-items:center;flex-wrap:nowrap;min-width:0;user-select:none}
+.bldg-head:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:8px}
+.bldg-title{flex-wrap:nowrap;min-width:0;overflow:hidden}
+.bldg-title h3{white-space:nowrap;flex:0 0 auto}
+.bldg-title .tag.note{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bldg-stats{flex-wrap:nowrap;min-width:0;overflow:hidden}
+.bldg:not(.expanded) .bldg-head{margin-bottom:0}
+.bldg:not(.expanded) .rooms{display:none}
+.bldg:not(.expanded) .tag.note{display:none}
+.bldg-chevron{flex:0 0 22px;width:22px;height:22px;display:grid;place-items:center;border-radius:6px;background:#f1f5f9;color:var(--navy);font-size:12px;font-weight:900}
+.bldg.expanded .bldg-chevron{background:var(--orange-soft);color:var(--orange-2)}
+.building-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px;padding-top:9px;border-top:1px solid #f1f5f9}
+.building-tools-label{font-size:11.5px;font-weight:800;color:var(--muted);margin-right:2px}
+@media(max-width:719px){.bldg-head{gap:5px}.bldg-title{gap:5px}.bldg-title h3{font-size:13px}.bldg-stats{gap:4px;justify-content:flex-end}.bldg-stats .stat-chip{font-size:10px;padding:2px 5px}.bldg-stats .bbar{width:38px;flex:0 0 38px}.bldg-chevron{flex-basis:19px;width:19px;height:19px}}
 .bldg-title{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
 .bldg-title h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em;color:var(--navy)}
 .tag{font-size:11px;font-weight:700;border-radius:7px;padding:2px 7px;background:#f1f5f9;color:#475569;white-space:nowrap}
@@ -338,6 +352,11 @@ table.occ .act{white-space:nowrap;display:flex;gap:5px}
         <button class="fchip" type="button" data-act="set-filter" data-filter="occupied">입실방만 보기</button>
       </div>
     </div>
+    <div class="building-tools" aria-label="건물 표시 제어">
+      <span class="building-tools-label">건물 호실 표시</span>
+      <button class="btn btn-ghost btn-sm" type="button" data-act="expand-buildings">＋ 전체 펼치기</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-act="collapse-buildings">－ 전체 접기</button>
+    </div>
     <div class="admin-tools hidden" id="adminTools"></div>
     <div class="legend" id="legend">
       <span class="lg"><i class="l-empty"></i>빈방 (0/N)</span>
@@ -382,7 +401,7 @@ var S = {
   mode: 'DEMO', rooms: [], occupants: [], reservations: [], logs: [],
   bmeta: {}, zsummary: {},
   admin: false, token: '', adminFlag: false,
-  zone: 'ALL', building: 'ALL', search: '', filter: 'all',
+  zone: 'ALL', building: 'ALL', search: '', filter: 'all', openBldgs: {},
   loadError: '', loading: false, liveEmpty: false
 };
 var IDX = { byRoom: {}, occ: {}, resv: {}, bldg: {}, buildings: [], zones: [] };
@@ -753,7 +772,7 @@ function matchesSearch(b, r, rs, q){
   var occ = rs.occ;
   for (var i = 0; i < occ.length; i++) {
     var o = occ[i];
-    if (hit(o.name) || hit(o.nameEn) || hit(o.team) || hit(o.position) || hit(o.jobTitle) || hit(o.note) || hit(dispEmp(o.empNo))) return true;
+    if (hit(o.name) || hit(o.nameEn) || hit(o.empNo) || hit(o.team) || hit(o.position) || hit(o.jobTitle) || hit(o.note) || hit(dispEmp(o.empNo))) return true;
   }
   var rv = resvOf(r.id);
   for (var j = 0; j < rv.length; j++) {
@@ -816,10 +835,12 @@ function buildingSection(b, visibleRooms){
   var shown = visibleRooms.length !== b.rooms.length ? ' <span class="stat-chip">표시 ' + visibleRooms.length + ' / ' + b.rooms.length + '실</span>' : '';
   var note = meta && meta.note && meta.note !== kindTxt ? '<span class="tag note">' + esc(meta.note) + '</span>' : '';
   var roomsHtml = visibleRooms.map(roomCard).join('');
-  return '<section class="bldg" data-bldg="' + esc(b.key) + '" data-zone="' + esc(b.zone) + '">' +
-    '<div class="bldg-head"><div class="bldg-title"><h3>' + esc(b.building) + '</h3>' +
+  var expanded = !!S.search.trim() || !!(S.openBldgs && S.openBldgs[b.key]);
+  return '<section class="bldg' + (expanded ? ' expanded' : '') + '" data-bldg="' + esc(b.key) + '" data-zone="' + esc(b.zone) + '">' +
+    '<div class="bldg-head" role="button" tabindex="0" aria-expanded="' + (expanded ? 'true' : 'false') + '" aria-label="' + esc(b.building + ' 건물 호실 ' + (expanded ? '접기' : '펼치기')) + '" data-act="toggle-building" data-bldg-key="' + esc(b.key) + '">' +
+    '<div class="bldg-title"><h3>' + esc(b.building) + '</h3>' +
     '<span class="tag' + (meta.kind === 'single' ? ' blue' : ' orange') + '">' + kindTxt + '</span>' + note + '</div>' +
-    '<div class="bldg-stats">' + chips + shown + '</div></div>' +
+    '<div class="bldg-stats">' + chips + shown + '</div><span class="bldg-chevron" aria-hidden="true">' + (expanded ? '▾' : '▸') + '</span></div>' +
     '<div class="rooms">' + roomsHtml + '</div></section>';
 }
 
@@ -1648,12 +1669,23 @@ function onClick(e){
     case 'logout': doLogout(); break;
     case 'retry-live': loadLiveThenRender(); break;
     case 'set-zone':
-      S.zone = el.getAttribute('data-zone'); S.building = 'ALL'; render();
+      S.zone = el.getAttribute('data-zone'); S.building = 'ALL'; S.openBldgs = {}; render();
       break;
     case 'set-filter':
       S.filter = el.getAttribute('data-filter'); render(); break;
+    case 'toggle-building': {
+      var bk = el.getAttribute('data-bldg-key');
+      if (!S.openBldgs) S.openBldgs = {};
+      if (S.openBldgs[bk]) delete S.openBldgs[bk]; else S.openBldgs[bk] = true;
+      renderMap(); break;
+    }
+    case 'expand-buildings':
+      S.openBldgs = {}; buildingsFor(S.zone).forEach(function(b){ if (S.building === 'ALL' || b.key === S.building) S.openBldgs[b.key] = true; });
+      renderMap(); break;
+    case 'collapse-buildings':
+      S.openBldgs = {}; renderMap(); break;
     case 'clear-search':
-      S.search = ''; { var si = $('search'); if (si) si.value = ''; } render(); break;
+      S.search = ''; S.openBldgs = {}; { var si = $('search'); if (si) si.value = ''; } renderMap(); break;
     case 'open-room': openRoomModal(el.getAttribute('data-room')); break;
     case 'open-occupant-add': openOccupantForm('add', el.getAttribute('data-room'), null); break;
     case 'open-occupant-edit': openOccupantForm('edit', null, el.getAttribute('data-occ')); break;
@@ -1697,10 +1729,12 @@ var searchTimer = null;
 function onSearchInput(e){
   var v = e.target.value || '';
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(function(){ S.search = v; renderMap(); }, 140);
+  searchTimer = setTimeout(function(){ S.search = v; if (!v.trim()) S.openBldgs = {}; renderMap(); }, 140);
 }
 function onKeyDown(e){
   if (e.key === 'Escape') { if (!$('overlay').classList.contains('hidden')) closeModal(); }
+  var head = e.target && e.target.closest ? e.target.closest('.bldg-head[data-act=\"toggle-building\"]') : null;
+  if (head && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); head.click(); }
 }
 
 /* ------------------------------------------------------------------ boot */
