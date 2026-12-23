@@ -28,28 +28,29 @@ button{cursor:pointer}
 .hidden{display:none!important}
 a{color:var(--orange-2)}
 
-/* ---------- Hero ---------- */
-.hero{background:linear-gradient(135deg,#0f2744 0%,#153458 55%,#1c4370 100%);color:#fff;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-90px;top:-120px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(249,115,22,.35) 0%,rgba(249,115,22,0) 70%);pointer-events:none}
-.hero-inner{max-width:1400px;margin:0 auto;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;position:relative;z-index:1}
+/* ---------- Hero (한화 오렌지 배너 · 본문 컨테이너 폭) ---------- */
+.hero{max-width:1400px;margin:14px auto 0;padding:0 22px;color:#fff;position:relative}
+.hero-inner{position:relative;overflow:hidden;background:linear-gradient(120deg,#f37321 0%,#e06116 58%,#bd470b 100%);border-radius:16px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:0 10px 28px rgba(190,72,10,.20)}
+.hero-inner::after{content:"";position:absolute;right:-90px;top:-120px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 70%);pointer-events:none}
+.hero-inner>*{position:relative;z-index:1}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.logo{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center}
+.logo{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);display:grid;place-items:center}
 .logo svg{width:26px;height:26px;display:block}
-.brand h1{font-size:21px;margin:0;letter-spacing:-.02em;line-height:1.2;font-weight:800}
-.brand p{margin:2px 0 0;font-size:12px;color:#c7d6ea;letter-spacing:.01em}
+.brand h1{font-size:21px;margin:0;letter-spacing:-.02em;line-height:1.2;font-weight:800;text-shadow:0 1px 2px rgba(120,40,0,.16)}
+.brand p{margin:2px 0 0;font-size:12px;color:rgba(255,255,255,.85);letter-spacing:.01em}
 .hero-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.16);white-space:nowrap}
-.chip-date{background:rgba(255,255,255,.1)}
-.chip-mode-demo{background:rgba(249,115,22,.9);border-color:transparent}
-.chip-mode-live{background:rgba(16,185,129,.92);border-color:transparent}
-.chip-mode-err{background:rgba(239,68,68,.92);border-color:transparent}
-.chip-adm{background:#fff;color:var(--navy)}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);white-space:nowrap}
+.chip-date{background:rgba(255,255,255,.16)}
+.chip-mode-demo,.chip-mode-live,.chip-mode-err{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35)}
+.chip-adm{background:rgba(255,255,255,.16);color:#fff}
 .btn{border:0;border-radius:10px;padding:8px 13px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:transform .05s ease,background .15s ease}
 .btn:active{transform:translateY(1px)}
-.btn-admin{background:var(--orange);color:#fff}
-.btn-admin:hover{background:var(--orange-2)}
+.btn-admin{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff}
+.btn-admin:hover{background:rgba(255,255,255,.24)}
 .btn-ghost{background:#fff;color:var(--navy);border:1px solid #cbd5e1}
 .btn-ghost:hover{background:#f8fafc}
+.hero .btn-ghost{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff}
+.hero .btn-ghost:hover{background:rgba(255,255,255,.24)}
 .btn-primary{background:var(--navy);color:#fff}
 .btn-primary:hover{background:var(--navy-2)}
 .btn-orange{background:var(--orange);color:#fff}
@@ -272,7 +273,8 @@ table.occ .act{white-space:nowrap;display:flex;gap:5px}
   .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:719px){
-  .hero-inner{padding:14px 14px;gap:10px}
+  .hero{margin-top:10px;padding:0 12px}
+  .hero-inner{padding:14px 14px;gap:10px;border-radius:14px}
   .brand h1{font-size:18px}
   .brand p{font-size:11px}
   .logo{width:38px;height:38px;flex-basis:38px;border-radius:10px}
@@ -339,7 +341,7 @@ table.occ .act{white-space:nowrap;display:flex;gap:5px}
   <div class="hero-inner">
     <div class="brand">
       <div class="logo" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5.5h5V20" stroke="#f97316"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5.5h5V20" stroke="#ffffff"/></svg>
       </div>
       <div>
         <h1>BNCP 캠프 입실 현황</h1>
